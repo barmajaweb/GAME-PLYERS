@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>لعبة تخمين اللاعبين - 60 لاعب</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0; 
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1e1e2f 0%, #2d1b69 100%);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .game-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .game-header h1 {
+    font-size: 2.5rem;
+    margin: 0;
+    background: linear-gradient(45deg, #66ccff, #ff6b9d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  }
+
+  .game-header p {
+    font-size: 1.1rem;
+    margin-top: 10px;
+    opacity: 0.9;
+  }
+
+  .game-status {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 20px;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .status-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 15px 20px;
+    text-align: center;
+    flex: 1;
+    min-width: 180px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .status-card h3 {
+    margin: 0 0 5px 0;
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+
+  .status-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #66ccff;
+  }
+
+  .round-info {
+    background: rgba(255, 107, 157, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+    border: 1px solid rgba(255, 107, 157, 0.3);
+    max-width: 1000px;
+    width: 100%;
+  }
+
+  #players {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 30px;
+  }
+
+  .player-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 15px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .player-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+
+  .player-card:hover::before {
+    left: 100%;
+  }
+
+  .player-card:hover {
+    border-color: #66ccff;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(102, 204, 255, 0.3);
+  }
+
+  .player-card.selected {
+    border-color: #4caf50;
+    background: rgba(76, 175, 80, 0.2);
+    transform: scale(1.05);
+  }
+
+  .player-card.eliminated {
+    opacity: 0.3;
+    filter: grayscale(100%);
+    pointer-events: none;
+    transform: scale(0.95);
+  }
+
+  .player-name {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #66ccff;
+  }
+
+  .player-info {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    line-height: 1.4;
+  }
+
+  #questions {
+    margin-bottom: 30px;
+    max-width: 1000px;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .question-btn {
+    background: linear-gradient(45deg, #66ccff, #44aaff);
+    border: none;
+    border-radius: 25px;
+    padding: 12px 20px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 204, 255, 0.3);
+    font-size: 1rem;
+  }
+
+  .question-btn:disabled {
+    background: #555;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 0.5;
+  }
+
+  .question-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 204, 255, 0.4);
+  }
+
+  .question-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  #log {
+    margin-bottom: 20px;
+    max-width: 1000px;
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    height: 200px;
+    overflow-y: auto;
+    border-radius: 15px;
+    font-size: 14px;
+    text-align: right;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .log-entry {
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    animation: slideIn 0.3s ease;
+  }
+
+  .log-user {
+    background: rgba(102, 204, 255, 0.2);
+    border-right: 4px solid #66ccff;
+  }
+
+  .log-ai {
+    background: rgba(255, 107, 157, 0.2);
+    border-right: 4px solid #ff6b9d;
+  }
+
+  .log-system {
+    background: rgba(76, 175, 80, 0.2);
+    border-right: 4px solid #4caf50;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  #ai-question-box {
+    margin-bottom: 20px;
+    max-width: 600px;
+    width: 100%;
+    background: rgba(255, 107, 157, 0.2);
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 20px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    border: 2px solid #ff6b9d;
+    animation: popIn 0.3s ease;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  #ai-question-text {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: bold;
+  }
+
+  #ai-question-buttons {
+    display: flex;
+    gap: 15px;
+  }
+
+  #ai-question-buttons button {
+    background: linear-gradient(45deg, #ff6b9d, #ff4081);
+    border: none;
+    border-radius: 25px;
+    padding: 12px 30px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+  }
+
+  #ai-question-buttons button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .action-btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  #guess-btn {
+    background: linear-gradient(45deg, #fbc02d, #f9a825);
+    color: #222;
+  }
+
+  #guess-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(251, 192, 45, 0.4);
+  }
+
+  #restart-btn {
+    background: linear-gradient(45deg, #4caf50, #388e3c);
+    color: white;
+    display: none;
+  }
+
+  #restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+  }
+
+  #new-round-btn {
+    background: linear-gradient(45deg, #ff9800, #f57c00);
+    color: white;
+    display: none;
+  }
+
+  #new-round-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+  }
+
+  #winner-message {
+    margin-top: 20px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    animation: celebrateWin 1s ease;
+    display: none;
+  }
+
+  .winner-success {
+    background: rgba(76, 175, 80, 0.3);
+    color: #4caf50;
+    border: 2px solid #4caf50;
+  }
+
+  .winner-failure {
+    background: rgba(244, 67, 54, 0.3);
+    color: #f44336;
+    border: 2px solid #f44336;
+  }
+
+  @keyframes celebrateWin {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @media (max-width: 768px) {
+    .game-header h1 {
+      font-size: 2rem;
+    }
+    
+    .game-status {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    #players {
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-header">
+  <h1>⚽ لعبة تخمين اللاعبين - 60 لاعب</h1>
+  <p>اختر لاعبك السري من 15 لاعب عشوائي واستخدم الأسئلة الذكية لتخمين لاعب الذكاء الاصطناعي!</p>
+</div>
+
+<div class="round-info">
+  <h3>🎲 جولة رقم: <span id="round-number">1</span></h3>
+  <p>تم اختيار 15 لاعب عشوائي من أصل 60 لاعب</p>
+</div>
+
+<div class="game-status">
+  <div class="status-card">
+    <h3>لاعبك المختار</h3>
+    <div class="status-number" id="selected-player">❌</div>
+  </div>
+  <div class="status-card">
+    <h3>مرشحوك المتبقون</h3>
+    <div class="status-number" id="your-candidates">15</div>
+  </div>
+  <div class="status-card">
+    <h3>مرشحو الذكاء الاصطناعي</h3>
+    <div class="status-number" id="ai-candidates">15</div>
+  </div>
+  <div class="status-card">
+    <h3>الأسئلة المتاحة</h3>
+    <div class="status-number" id="available-questions">0</div>
+  </div>
+</div>
+
+<div id="players"></div>
+
+<div id="questions"></div>
+
+<!-- صندوق سؤال الذكاء الاصطناعي -->
+<div id="ai-question-box">
+  <div id="ai-question-text"></div>
+  <div id="ai-question-buttons">
+    <button id="btn-yes">✅ نعم</button>
+    <button id="btn-no">❌ لا</button>
+  </div>
+</div>
+
+<div id="log"></div>
+
+<div class="action-buttons">
+  <button id="guess-btn" class="action-btn">🎯 تخمين لاعب الذكاء الاصطناعي</button>
+  <button id="new-round-btn" class="action-btn">🔄 جولة جديدة (15 لاعب جديد)</button>
+  <button id="restart-btn" class="action-btn">🎮 بدء لعبة جديدة</button>
+</div>
+
+<div id="winner-message"></div>
+
+<script>
+  // قاعدة بيانات 60 لاعب من حول العالم
+  const allPlayersDatabase = [
+    // نجوم كرة القدم العالمية
+    { name: "محمد صلاح", nationality: "مصري", position: "جناح أيمن", club: "ليفربول", league: "الدوري الإنجليزي", age: 31 },
+    { name: "ليونيل ميسي", nationality: "أرجنتيني", position: "مهاجم", club: "إنتر ميامي", league: "الدوري الأمريكي", age: 36 },
+    { name: "كريستيانو رونالدو", nationality: "برتغالي", position: "مهاجم", club: "النصر", league: "الدوري السعودي", age: 39 },
+    { name: "نيمار جونيور", nationality: "برازيلي", position: "جناح أيسر", club: "الهلال", league: "الدوري السعودي", age: 32 },
+    { name: "إيرلينغ هالاند", nationality: "نرويجي", position: "مهاجم", club: "مانشستر سيتي", league: "الدوري الإنجليزي", age: 24 },
+    { name: "كيليان مبابي", nationality: "فرنسي", position: "مهاجم", club: "ريال مدريد", league: "الدوري الإسباني", age: 25 },
+    { name: "فينيسيوس جونيور", nationality: "برازيلي", position: "جناح أيسر", club: "ريال مدريد", league: "الدوري الإسباني", age: 24 },
+    { name: "جود بيلينغهام", nationality: "إنجليزي", position: "وسط مهاجم", club: "ريال مدريد", league: "الدوري الإسباني", age: 21 },
+    { name: "حكيم زياش", nationality: "مغربي", position: "وسط مهاجم", club: "غلطة سراي", league: "الدوري التركي", age: 31 },
+    { name: "رياض محرز", nationality: "جزائري", position: "جناح أيمن", club: "الهلال", league: "الدوري السعودي", age: 33 },
+    
+    // نجوم أوروبا
+    { name: "لوكا مودريتش", nationality: "كرواتي", position: "وسط مبدع", club: "ريال مدريد", league: "الدوري الإسباني", age: 39 },
+    { name: "كيفين دي برويني", nationality: "بلجيكي", position: "وسط مبدع", club: "مانشستر سيتي", league: "الدوري الإنجليزي", age: 33 },
+    { name: "روبرت ليفاندوفسكي", nationality: "بولندي", position: "مهاجم", club: "برشلونة", league: "الدوري الإسباني", age: 36 },
+    { name: "هاري كين", nationality: "إنجليزي", position: "مهاجم", club: "بايرن ميونيخ", league: "الدوري الألماني", age: 31 },
+    { name: "بوكايو ساكا", nationality: "إنجليزي", position: "جناح أيمن", club: "أرسنال", league: "الدوري الإنجليزي", age: 23 },
+    { name: "فيل فودين", nationality: "إنجليزي", position: "جناح أيسر", club: "مانشستر سيتي", league: "الدوري الإنجليزي", age: 24 },
+    { name: "بيدري", nationality: "إسباني", position: "وسط مبدع", club: "برشلونة", league: "الدوري الإسباني", age: 22 },
+    { name: "غافي", nationality: "إسباني", position: "وسط", club: "برشلونة", league: "الدوري الإسباني", age: 20 },
+    { name: "جايمال", nationality: "إسباني", position: "جناح أيمن", club: "برشلونة", league: "الدوري الإسباني", age: 17 },
+    { name: "ديكلان رايس", nationality: "إنجليزي", position: "وسط دفاعي", club: "أرسنال", league: "الدوري الإنجليزي", age: 25 },
+    
+    // نجوم أمريكا الجنوبية
+    { name: "لاوتارو مارتينيز", nationality: "أرجنتيني", position: "مهاجم", club: "إنتر ميلان", league: "الدوري الإيطالي", age: 27 },
+    { name: "أليخاندرو غارناتشو", nationality: "أرجنتيني", position: "جناح أيسر", club: "مانشستر يونايتد", league: "الدوري الإنجليزي", age: 20 },
+    { name: "إنزو فيرنانديز", nationality: "أرجنتيني", position: "وسط", club: "تشيلسي", league: "الدوري الإنجليزي", age: 23 },
+    { name: "أليكسيس ماك أليستر", nationality: "أرجنتيني", position: "وسط", club: "ليفربول", league: "الدوري الإنجليزي", age: 26 },
+    { name: "دارويين نونيز", nationality: "أوروغوياني", position: "مهاجم", club: "ليفربول", league: "الدوري الإنجليزي", age: 25 },
+    { name: "فيديريكو فالفيردي", nationality: "أوروغوياني", position: "وسط", club: "ريال مدريد", league: "الدوري الإسباني", age: 26 },
+    { name: "رونالد أراوخو", nationality: "أوروغوياني", position: "مدافع", club: "برشلونة", league: "الدوري الإسباني", age: 25 },
+    { name: "كاسيميرو", nationality: "برازيلي", position: "وسط دفاعي", club: "مانشستر يونايتد", league: "الدوري الإنجليزي", age: 32 },
+    { name: "غابرييل جيسوس", nationality: "برازيلي", position: "مهاجم", club: "أرسنال", league: "الدوري الإنجليزي", age: 27 },
+    { name: "رافينيا", nationality: "برازيلي", position: "جناح أيمن", club: "برشلونة", league: "الدوري الإسباني", age: 27 },
+    
+    // نجوم أفريقيا
+    { name: "ساديو ماني", nationality: "سنغالي", position: "جناح أيسر", club: "النصر", league: "الدوري السعودي", age: 32 },
+    { name: "محمد كودوس", nationality: "غاني", position: "وسط مهاجم", club: "وست هام", league: "الدوري الإنجليزي", age: 24 },
+    { name: "توماس بارتي", nationality: "غاني", position: "وسط دفاعي", club: "أرسنال", league: "الدوري الإنجليزي", age: 31 },
+    { name: "فيكتور أوسيمهين", nationality: "نيجيري", position: "مهاجم", club: "غلطة سراي", league: "الدوري التركي", age: 26 },
+    { name: "أشرف حكيمي", nationality: "مغربي", position: "ظهير أيمن", club: "باريس سان جيرمان", league: "الدوري الفرنسي", age: 26 },
+    { name: "يوسف النصيري", nationality: "مغربي", position: "مهاجم", club: "إشبيلية", league: "الدوري الإسباني", age: 27 },
+    { name: "عبد الرزاق حمد الله", nationality: "مغربي", position: "مهاجم", club: "الاتحاد", league: "الدوري السعودي", age: 33 },
+    { name: "إسماعيل بنعاصر", nationality: "جزائري", position: "جناح أيمن", club: "إمبولي", league: "الدوري الإيطالي", age: 27 },
+    { name: "يوسف بلايلي", nationality: "جزائري", position: "جناح أيمن", club: "أدانا ديميرسبور", league: "الدوري التركي", age: 28 },
+    { name: "محمد دراجر", nationality: "تونسي", position: "ظهير أيسر", club: "لايبزيغ", league: "الدوري الألماني", age: 28 },
+    
+    // نجوم آسيا
+    { name: "سون هيونغ-مين", nationality: "كوري الجنوبية", position: "جناح أيسر", club: "توتنهام", league: "الدوري الإنجليزي", age: 32 },
+    { name: "لي كانغ-إن", nationality: "كوري الجنوبية", position: "وسط مهاجم", club: "باريس سان جيرمان", league: "الدوري الفرنسي", age: 23 },
+    { name: "كيم مين-جاي", nationality: "كوري الجنوبية", position: "مدافع", club: "بايرن ميونيخ", league: "الدوري الألماني", age: 28 },
+    { name: "تاكيهيرو تومياسو", nationality: "ياباني", position: "مدافع", club: "أرسنال", league: "الدوري الإنجليزي", age: 26 },
+    { name: "تاكومي مينامينو", nationality: "ياباني", position: "وسط مهاجم", club: "موناكو", league: "الدوري الفرنسي", age: 29 },
+    { name: "واتارو إندو", nationality: "ياباني", position: "وسط دفاعي", club: "ليفربول", league: "الدوري الإنجليزي", age: 31 },
+    
+    // نجوم الشرق الأوسط
+    { name: "سالم الدوسري", nationality: "سعودي", position: "جناح أيسر", club: "الهلال", league: "الدوري السعودي", age: 33 },
+    { name: "عبد الرحمن غريب", nationality: "سعودي", position: "جناح أيمن", club: "الأهلي", league: "الدوري السعودي", age: 31 },
+    { name: "محمد كنو", nationality: "سعودي", position: "وسط", club: "الهلال", league: "الدوري السعودي", age: 31 },
+    { name: "فهد المولد", nationality: "سعودي", position: "ظهير أيسر", club: "الهلال", league: "الدوري السعودي", age: 30 },
+    { name: "محمد البريك", nationality: "سعودي", position: "وسط دفاعي", club: "الهلال", league: "الدوري السعودي", age: 32 },
+    
+    // نجوم مصر
+    { name: "مصطفى محمد", nationality: "مصري", position: "مهاجم", club: "غلطة سراي", league: "الدوري التركي", age: 27 },
+    { name: "عمر مرموش", nationality: "مصري", position: "مهاجم", club: "آينتراخت فرانكفورت", league: "الدوري الألماني", age: 25 },
+    { name: "محمد الشناوي", nationality: "مصري", position: "حارس مرمى", club: "الأهلي", league: "الدوري المصري", age: 35 },
+    { name: "حسين الشحات", nationality: "مصري", position: "جناح أيمن", club: "الأهلي", league: "الدوري المصري", age: 31 },
+    { name: "أكرم توفيق", nationality: "مصري", position: "وسط", club: "الأهلي", league: "الدوري المصري", age: 27 },
+    { name: "محمد شريف", nationality: "مصري", position: "مهاجم", club: "الأهلي", league: "الدوري المصري", age: 28 },
+    { name: "محمود كهربا", nationality: "مصري", position: "جناح أيسر", club: "الأهلي", league: "الدوري المصري", age: 31 },
+    { name: "أحمد حجازي", nationality: "مصري", position: "مدافع", club: "اتحاد جدة", league: "الدوري السعودي", age: 34 },
+    { name: "محمود تريزيغي", nationality: "مصري", position: "مهاجم", club: "الزمالك", league: "الدوري المصري", age: 34 },
+    { name: "حازم إمام", nationality: "مصري", position: "وسط", club: "الزمالك", league: "الدوري المصري", age: 29 }
+  ];
+
+  let gameState = {
+    yourSecretPlayer: null,
+    aiSecretPlayer: null,
+    currentRoundPlayers: [],
+    yourCandidates: [],
+    aiCandidates: [],
+    gameActive: false,
+    currentAIQuestion: null,
+    roundNumber: 1,
+    questionsPool: []
+  };
+
+  const elements = {
+    playersDiv: document.getElementById("players"),
+    questionsDiv: document.getElementById("questions"),
+    logDiv: document.getElementById("log"),
+    selectedPlayerDisplay: document.getElementById("selected-player"),
+    yourCandidatesDisplay: document.getElementById("your-candidates"),
+    aiCandidatesDisplay: document.getElementById("ai-candidates"),
+    availableQuestionsDisplay: document.getElementById("available-questions"),
+    roundNumberDisplay: document.getElementById("round-number"),
+    aiQuestionBox: document.getElementById("ai-question-box"),
+    aiQuestionText: document.getElementById("ai-question-text"),
+    btnYes: document.getElementById("btn-yes"),
+    btnNo: document.getElementById("btn-no"),
+    winnerMessage: document.getElementById("winner-message"),
+    restartBtn: document.getElementById("restart-btn"),
+    newRoundBtn: document.getElementById("new-round-btn"),
+    guessBtn: document.getElementById("guess-btn")
+  };
+
+  function selectRandomPlayers(count = 15) {
+    const shuffled = [...allPlayersDatabase].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+  }
+
+  function generateQuestionsForPlayers(players) {
+    const questions = [];
+    
+    // أسئلة الجنسية
+    const nationalities = [...new Set(players.map(p => p.nationality))];
+    nationalities.forEach(nat => {
+      questions.push({
+        key: "nationality",
+        value: nat,
+        text: `هل لاعبك من ${nat}؟`
+      });
+    });
+
+    // أسئلة المركز
+    const positions = [...new Set(players.map(p => p.position))];
+    positions.forEach(pos => {
+      questions.push({
+        key: "position",
+        value: pos,
+        text: `هل لاعبك يلعب في مركز ${pos}؟`
+      });
+    });
+
+    // أسئلة الدوري
+    const leagues = [...new Set(players.map(p => p.league))];
+    leagues.forEach(league => {
+      questions.push({
+        key: "league",
+        value: league,
+        text: `هل لاعبك يلعب في ${league}؟`
+      });
+    });
+
+    // أسئلة العمر
+    const ages = players.map(p => p.age);
+    const avgAge = Math.round(ages.reduce((a, b) => a + b, 0) / ages.length);
+    
+    questions.push({
+      key: "age",
+      value: "older",
+      text: `هل عمر لاعبك أكبر من ${avgAge} سنة؟`
+    });
+
+    questions.push({
+      key: "age",
+      value: "younger",
+      text: `هل عمر لاعبك أقل من ${avgAge} سنة؟`
+    });
+
+    // أسئلة النادي (للأندية المشتركة)
+    const clubs = {};
+    players.forEach(p => {
+      clubs[p.club] = (clubs[p.club] || 0) + 1;
+    });
+
+    Object.keys(clubs).forEach(club => {
+      if (clubs[club] > 1) {
+        questions.push({
+          key: "club",
+          value: club,
+          text: `هل لاعبك يلعب في نادي ${club}؟`
+        });
+      }
+    });
+
+    return questions;
+  }
+
+  function startNewRound() {
+    gameState.currentRoundPlayers = selectRandomPlayers(15);
+    gameState.yourCandidates = [...gameState.currentRoundPlayers];
+    gameState.aiCandidates = [...gameState.currentRoundPlayers];
+    gameState.questionsPool = generateQuestionsForPlayers(gameState.currentRoundPlayers);
+    gameState.yourSecretPlayer = null;
+    gameState.aiSecretPlayer = null;
+    gameState.gameActive = false;
+    gameState.currentAIQuestion = null;
+
+    elements.roundNumberDisplay.textContent = gameState.roundNumber;
+    elements.newRoundBtn.style.display = "inline-block";
+    
+    renderPlayers();
+    renderQuestions();
+    updateDisplay();
+    
+    logMessage(`🎲 جولة جديدة رقم ${gameState.roundNumber}! تم اختيار 15 لاعب عشوائي من أصل 60`, "system");
+  }
+
+  function renderPlayers() {
+    elements.playersDiv.innerHTML = "";
+    gameState.currentRoundPlayers.forEach(player => {
+      const card = document.createElement("div");
+      card.classList.add("player-card");
+      
+      if (gameState.yourSecretPlayer && player.name === gameState.yourSecretPlayer.name) {
+        card.classList.add("selected");
+      }
+      
+      if (!gameState.yourCandidates.some(p => p.name === player.name)) {
+        card.classList.add("eliminated");
+      }
+      
+      card.innerHTML = `
+        <div class="player-name">${player.name}</div>
+        <div class="player-info">
+          ${player.nationality} | ${player.position}<br>
+          ${player.club}<br>
+          ${player.league} | ${player.age} سنة
+        </div>
+      `;
+      
+      card.addEventListener("click", () => selectPlayer(player));
+      elements.playersDiv.appendChild(card);
+    });
+  }
+
+  function renderQuestions() {
+    elements.questionsDiv.innerHTML = "";
+    gameState.questionsPool.forEach((question, index) => {
+      const btn = document.createElement("button");
+      btn.classList.add("question-btn");
+      btn.textContent = question.text;
+      btn.disabled = !gameState.gameActive;
+      
+      btn.addEventListener("click", () => askQuestion(question, index));
+      elements.questionsDiv.appendChild(btn);
+    });
+  }
+
+  function selectPlayer(player) {
+    if (!gameState.yourSecretPlayer) {
+      gameState.yourSecretPlayer = player;
+      gameState.aiSecretPlayer = gameState.currentRoundPlayers[Math.floor(Math.random() * gameState.currentRoundPlayers.length)];
+      gameState.gameActive = true;
+      
+      renderPlayers();
+      renderQuestions();
+      updateDisplay();
+      
+      logMessage(`🎯 اخترت ${player.name} كلاعبك السري!`, "user");
+      logMessage(`🤖 الذكاء الاصطناعي اختار لاعبه السري بدون علمك`, "ai");
+      logMessage(`📝 يمكنك الآن طرح الأسئلة للبحث عن لاعب الذكاء الاصطناعي`, "system");
+      
+      elements.guessBtn.style.display = "inline-block";
+      elements.newRoundBtn.style.display = "none";
+    }
+  }
+
+  function askQuestion(question, questionIndex) {
+    if (!gameState.gameActive) return;
+    
+    // إجابة السؤال عن لاعب الذكاء الاصطناعي
+    let answer = false;
+    const avgAge = Math.round(gameState.currentRoundPlayers.map(p => p.age).reduce((a, b) => a + b, 0) / gameState.currentRoundPlayers.length);
+    
+    switch (question.key) {
+      case "nationality":
+        answer = gameState.aiSecretPlayer.nationality === question.value;
+        break;
+      case "position":
+        answer = gameState.aiSecretPlayer.position === question.value;
+        break;
+      case "league":
+        answer = gameState.aiSecretPlayer.league === question.value;
+        break;
+      case "club":
+        answer = gameState.aiSecretPlayer.club === question.value;
+        break;
+      case "age":
+        if (question.value === "older") {
+          answer = gameState.aiSecretPlayer.age > avgAge;
+        } else {
+          answer = gameState.aiSecretPlayer.age < avgAge;
+        }
+        break;
+    }
+    
+    // تصفية مرشحيك بناءً على الإجابة
+    if (answer) {
+      gameState.yourCandidates = gameState.yourCandidates.filter(player => {
+        switch (question.key) {
+          case "nationality":
+            return player.nationality === question.value;
+          case "position":
+            return player.position === question.value;
+          case "league":
+            return player.league === question.value;
+          case "club":
+            return player.club === question.value;
+          case "age":
+            if (question.value === "older") {
+              return player.age > avgAge;
+            } else {
+              return player.age < avgAge;
+            }
+        }
+      });
+    } else {
+      gameState.yourCandidates = gameState.yourCandidates.filter(player => {
+        switch (question.key) {
+          case "nationality":
+            return player.nationality !== question.value;
+          case "position":
+            return player.position !== question.value;
+          case "league":
+            return player.league !== question.value;
+          case "club":
+            return player.club !== question.value;
+          case "age":
+            if (question.value === "older") {
+              return player.age <= avgAge;
+            } else {
+              return player.age >= avgAge;
+            }
+        }
+      });
+    }
+    
+    // إزالة السؤال من المجموعة
+    gameState.questionsPool.splice(questionIndex, 1);
+    
+    logMessage(`🙋‍♂️ سألت: ${question.text}`, "user");
+    logMessage(`🤖 الجواب: ${answer ? "نعم ✅" : "لا ❌"}`, "ai");
+    
+    // دور الذكاء الاصطناعي
+    setTimeout(() => {
+      aiTurn();
+    }, 1000);
+    
+    renderPlayers();
+    renderQuestions();
+    updateDisplay();
+  }
+
+  function aiTurn() {
+    if (!gameState.gameActive) return;
+    
+    // اختيار سؤال ذكي من الذكاء الاصطناعي
+    const availableQuestions = gameState.questionsPool.filter(q => {
+      return gameState.aiCandidates.some(player => {
+        const avgAge = Math.round(gameState.currentRoundPlayers.map(p => p.age).reduce((a, b) => a + b, 0) / gameState.currentRoundPlayers.length);
+        
+        switch (q.key) {
+          case "nationality":
+            return player.nationality === q.value;
+          case "position":
+            return player.position === q.value;
+          case "league":
+            return player.league === q.value;
+          case "club":
+            return player.club === q.value;
+          case "age":
+            if (q.value === "older") {
+              return player.age > avgAge;
+            } else {
+              return player.age < avgAge;
+            }
+        }
+      });
+    });
+    
+    if (availableQuestions.length === 0) {
+      aiGuess();
+      return;
+    }
+    
+    const randomQuestion = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+    gameState.currentAIQuestion = randomQuestion;
+    
+    elements.aiQuestionText.textContent = randomQuestion.text;
+    elements.aiQuestionBox.style.display = "flex";
+    
+    logMessage(`🤖 الذكاء الاصطناعي يسأل: ${randomQuestion.text}`, "ai");
+  }
+
+  function answerAIQuestion(answer) {
+    if (!gameState.currentAIQuestion) return;
+    
+    const question = gameState.currentAIQuestion;
+    const avgAge = Math.round(gameState.currentRoundPlayers.map(p => p.age).reduce((a, b) => a + b, 0) / gameState.currentRoundPlayers.length);
+    
+    // تصفية مرشحي الذكاء الاصطناعي بناءً على إجابتك
+    if (answer) {
+      gameState.aiCandidates = gameState.aiCandidates.filter(player => {
+        switch (question.key) {
+          case "nationality":
+            return player.nationality === question.value;
+          case "position":
+            return player.position === question.value;
+          case "league":
+            return player.league === question.value;
+          case "club":
+            return player.club === question.value;
+          case "age":
+            if (question.value === "older") {
+              return player.age > avgAge;
+            } else {
+              return player.age < avgAge;
+            }
+        }
+      });
+    } else {
+      gameState.aiCandidates = gameState.aiCandidates.filter(player => {
+        switch (question.key) {
+          case "nationality":
+            return player.nationality !== question.value;
+          case "position":
+            return player.position !== question.value;
+          case "league":
+            return player.league !== question.value;
+          case "club":
+            return player.club !== question.value;
+          case "age":
+            if (question.value === "older") {
+              return player.age <= avgAge;
+            } else {
+              return player.age >= avgAge;
+            }
+        }
+      });
+    }
+    
+    // إزالة السؤال من مجموعة الأسئلة
+    const questionIndex = gameState.questionsPool.findIndex(q => q.text === question.text);
+    if (questionIndex !== -1) {
+      gameState.questionsPool.splice(questionIndex, 1);
+    }
+    
+    logMessage(`🙋‍♀️ أجبت: ${answer ? "نعم ✅" : "لا ❌"}`, "user");
+    
+    elements.aiQuestionBox.style.display = "none";
+    gameState.currentAIQuestion = null;
+    
+    renderQuestions();
+    updateDisplay();
+    
+    // فحص إذا وصل الذكاء الاصطناعي لمرشح واحد
+    if (gameState.aiCandidates.length === 1) {
+      setTimeout(() => {
+        aiGuess();
+      }, 1000);
+    }
+  }
+
+  function aiGuess() {
+    if (gameState.aiCandidates.length === 1) {
+      const guess = gameState.aiCandidates[0];
+      if (guess.name === gameState.yourSecretPlayer.name) {
+        endGame(false, `🤖 الذكاء الاصطناعي فاز! خمن أن لاعبك هو ${guess.name}`);
+      } else {
+        logMessage(`🤖 الذكاء الاصطناعي خمن خطأ: ${guess.name}`, "ai");
+      }
+    } else {
+      const randomGuess = gameState.aiCandidates[Math.floor(Math.random() * gameState.aiCandidates.length)];
+      if (randomGuess.name === gameState.yourSecretPlayer.name) {
+        endGame(false, `🤖 الذكاء الاصطناعي فاز بالحظ! خمن أن لاعبك هو ${randomGuess.name}`);
+      } else {
+        logMessage(`🤖 الذكاء الاصطناعي خمن خطأ: ${randomGuess.name}`, "ai");
+      }
+    }
+  }
+
+  function makeGuess() {
+    if (gameState.yourCandidates.length === 0) {
+      logMessage("❌ لا يوجد مرشحون متبقون للتخمين!", "system");
+      return;
+    }
+    
+    if (gameState.yourCandidates.length === 1) {
+      // إذا بقي مرشح واحد فقط
+      const guess = gameState.yourCandidates[0];
+      if (guess.name === gameState.aiSecretPlayer.name) {
+        endGame(true, `🎉 تهانينا! خمنت بشكل صحيح أن لاعب الذكاء الاصطناعي هو ${guess.name}`);
+      } else {
+        endGame(false, `❌ خطأ! لاعب الذكاء الاصطناعي هو ${gameState.aiSecretPlayer.name} وليس ${guess.name}`);
+      }
+    } else {
+      // إذا بقي أكثر من مرشح - إنشاء قائمة اختيار تفاعلية
+      showGuessDialog();
+    }
+  }
+
+  function showGuessDialog() {
+    // إنشاء نافذة اختيار تفاعلية
+    const dialog = document.createElement('div');
+    dialog.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    `;
+
+    const content = document.createElement('div');
+    content.style.cssText = `
+      background: linear-gradient(135deg, #1e1e2f 0%, #2d1b69 100%);
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 70vh;
+      overflow-y: auto;
+      border: 2px solid #66ccff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    `;
+
+    content.innerHTML = `
+      <h3 style="color: #66ccff; text-align: center; margin-bottom: 20px; font-size: 1.5rem;">
+        🎯 اختر تخمينك من المرشحين المتبقين
+      </h3>
+      <p style="color: white; text-align: center; margin-bottom: 25px; opacity: 0.9;">
+        عدد المرشحين المتبقين: ${gameState.yourCandidates.length}
+      </p>
+      <div id="guess-options" style="display: grid; gap: 15px; margin-bottom: 20px;"></div>
+      <div style="display: flex; justify-content: center; gap: 15px;">
+        <button id="cancel-guess" style="
+          background: linear-gradient(45deg, #f44336, #d32f2f);
+          color: white;
+          border: none;
+          padding: 12px 25px;
+          border-radius: 25px;
+          font-weight: bold;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        ">❌ إلغاء</button>
+      </div>
+    `;
+
+    const optionsContainer = content.querySelector('#guess-options');
+    
+    // إنشاء خيارات اللاعبين
+    gameState.yourCandidates.forEach(player => {
+      const option = document.createElement('div');
+      option.style.cssText = `
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid transparent;
+        border-radius: 15px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+      `;
+      
+      option.innerHTML = `
+        <div style="font-size: 1.2rem; font-weight: bold; color: #66ccff; margin-bottom: 8px;">
+          ${player.name}
+        </div>
+        <div style="color: white; opacity: 0.8; font-size: 0.9rem; line-height: 1.4;">
+          ${player.nationality} | ${player.position}<br>
+          ${player.club}<br>
+          ${player.league} | ${player.age} سنة
+        </div>
+      `;
+      
+      option.addEventListener('mouseenter', function() {
+        this.style.borderColor = '#66ccff';
+        this.style.transform = 'translateY(-2px)';
+        this.style.boxShadow = '0 5px 15px rgba(102, 204, 255, 0.3)';
+      });
+      
+      option.addEventListener('mouseleave', function() {
+        this.style.borderColor = 'transparent';
+        this.style.transform = 'translateY(0)';
+        this.style.boxShadow = 'none';
+      });
+      
+      option.addEventListener('click', () => {
+        makePlayerGuess(player);
+        document.body.removeChild(dialog);
+      });
+      
+      optionsContainer.appendChild(option);
+    });
+
+    // زر الإلغاء
+    content.querySelector('#cancel-guess').addEventListener('click', () => {
+      document.body.removeChild(dialog);
+    });
+
+    dialog.appendChild(content);
+    document.body.appendChild(dialog);
+  }
+
+  function makePlayerGuess(guess) {
+    logMessage(`🎯 اخترت للتخمين: ${guess.name}`, "user");
+    
+    if (guess.name === gameState.aiSecretPlayer.name) {
+      endGame(true, `🎉 تهانينا! خمنت بشكل صحيح أن لاعب الذكاء الاصطناعي هو ${guess.name}`);
+    } else {
+      endGame(false, `❌ خطأ! لاعب الذكاء الاصطناعي هو ${gameState.aiSecretPlayer.name} وليس ${guess.name}`);
+    }
+  }
+
+  function endGame(playerWon, message) {
+    gameState.gameActive = false;
+    elements.winnerMessage.textContent = message;
+    elements.winnerMessage.className = playerWon ? "winner-success" : "winner-failure";
+    elements.winnerMessage.style.display = "block";
+    
+    elements.guessBtn.style.display = "none";
+    elements.restartBtn.style.display = "inline-block";
+    elements.newRoundBtn.style.display = "inline-block";
+    
+    renderQuestions();
+    logMessage(message, "system");
+  }
+
+  function updateDisplay() {
+    elements.selectedPlayerDisplay.textContent = gameState.yourSecretPlayer ? 
+      gameState.yourSecretPlayer.name : "❌";
+    elements.yourCandidatesDisplay.textContent = gameState.yourCandidates.length;
+    elements.aiCandidatesDisplay.textContent = gameState.aiCandidates.length;
+    elements.availableQuestionsDisplay.textContent = gameState.questionsPool.length;
+    
+    // إظهار زر التخمين إذا كان هناك لاعب مختار وما زالت اللعبة نشطة
+    if (gameState.yourSecretPlayer && gameState.gameActive) {
+      elements.guessBtn.style.display = "inline-block";
+    } else {
+      elements.guessBtn.style.display = "none";
+    }
+  }
+
+  function logMessage(message, type) {
+    const entry = document.createElement("div");
+    entry.classList.add("log-entry", `log-${type}`);
+    entry.textContent = message;
+    elements.logDiv.appendChild(entry);
+    elements.logDiv.scrollTop = elements.logDiv.scrollHeight;
+  }
+
+  function restartGame() {
+    gameState.roundNumber = 1;
+    elements.winnerMessage.style.display = "none";
+    elements.restartBtn.style.display = "none";
+    elements.guessBtn.style.display = "none";
+    elements.logDiv.innerHTML = "";
+    startNewRound();
+    logMessage("🎮 مرحباً بك في لعبة تخمين اللاعبين!", "system");
+  }
+
+  function newRound() {
+    gameState.roundNumber++;
+    elements.winnerMessage.style.display = "none";
+    elements.restartBtn.style.display = "none";
+    elements.guessBtn.style.display = "none";
+    startNewRound();
+  }
+
+  // Event Listeners
+  elements.btnYes.addEventListener("click", () => answerAIQuestion(true));
+  elements.btnNo.addEventListener("click", () => answerAIQuestion(false));
+  elements.guessBtn.addEventListener("click", makeGuess);
+  elements.restartBtn.addEventListener("click", restartGame);
+  elements.newRoundBtn.addEventListener("click", newRound);
+
+  // بدء اللعبة
+  restartGame();
+</script>
+</body>
+</html>
