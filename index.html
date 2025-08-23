@@ -443,82 +443,558 @@
 <div id="winner-message"></div>
 
 <script>
-  // قاعدة بيانات 60 لاعب من حول العالم
-  const allPlayersDatabase = [
-    // نجوم كرة القدم العالمية
-    { name: "محمد صلاح", nationality: "مصري", position: "جناح أيمن", club: "ليفربول", league: "الدوري الإنجليزي", age: 31 },
-    { name: "ليونيل ميسي", nationality: "أرجنتيني", position: "مهاجم", club: "إنتر ميامي", league: "الدوري الأمريكي", age: 36 },
-    { name: "كريستيانو رونالدو", nationality: "برتغالي", position: "مهاجم", club: "النصر", league: "الدوري السعودي", age: 39 },
-    { name: "نيمار جونيور", nationality: "برازيلي", position: "جناح أيسر", club: "الهلال", league: "الدوري السعودي", age: 32 },
-    { name: "إيرلينغ هالاند", nationality: "نرويجي", position: "مهاجم", club: "مانشستر سيتي", league: "الدوري الإنجليزي", age: 24 },
-    { name: "كيليان مبابي", nationality: "فرنسي", position: "مهاجم", club: "ريال مدريد", league: "الدوري الإسباني", age: 25 },
-    { name: "فينيسيوس جونيور", nationality: "برازيلي", position: "جناح أيسر", club: "ريال مدريد", league: "الدوري الإسباني", age: 24 },
-    { name: "جود بيلينغهام", nationality: "إنجليزي", position: "وسط مهاجم", club: "ريال مدريد", league: "الدوري الإسباني", age: 21 },
-    { name: "حكيم زياش", nationality: "مغربي", position: "وسط مهاجم", club: "غلطة سراي", league: "الدوري التركي", age: 31 },
-    { name: "رياض محرز", nationality: "جزائري", position: "جناح أيمن", club: "الهلال", league: "الدوري السعودي", age: 33 },
-    
-    // نجوم أوروبا
-    { name: "لوكا مودريتش", nationality: "كرواتي", position: "وسط مبدع", club: "ريال مدريد", league: "الدوري الإسباني", age: 39 },
-    { name: "كيفين دي برويني", nationality: "بلجيكي", position: "وسط مبدع", club: "مانشستر سيتي", league: "الدوري الإنجليزي", age: 33 },
-    { name: "روبرت ليفاندوفسكي", nationality: "بولندي", position: "مهاجم", club: "برشلونة", league: "الدوري الإسباني", age: 36 },
-    { name: "هاري كين", nationality: "إنجليزي", position: "مهاجم", club: "بايرن ميونيخ", league: "الدوري الألماني", age: 31 },
-    { name: "بوكايو ساكا", nationality: "إنجليزي", position: "جناح أيمن", club: "أرسنال", league: "الدوري الإنجليزي", age: 23 },
-    { name: "فيل فودين", nationality: "إنجليزي", position: "جناح أيسر", club: "مانشستر سيتي", league: "الدوري الإنجليزي", age: 24 },
-    { name: "بيدري", nationality: "إسباني", position: "وسط مبدع", club: "برشلونة", league: "الدوري الإسباني", age: 22 },
-    { name: "غافي", nationality: "إسباني", position: "وسط", club: "برشلونة", league: "الدوري الإسباني", age: 20 },
-    { name: "جايمال", nationality: "إسباني", position: "جناح أيمن", club: "برشلونة", league: "الدوري الإسباني", age: 17 },
-    { name: "ديكلان رايس", nationality: "إنجليزي", position: "وسط دفاعي", club: "أرسنال", league: "الدوري الإنجليزي", age: 25 },
-    
-    // نجوم أمريكا الجنوبية
-    { name: "لاوتارو مارتينيز", nationality: "أرجنتيني", position: "مهاجم", club: "إنتر ميلان", league: "الدوري الإيطالي", age: 27 },
-    { name: "أليخاندرو غارناتشو", nationality: "أرجنتيني", position: "جناح أيسر", club: "مانشستر يونايتد", league: "الدوري الإنجليزي", age: 20 },
-    { name: "إنزو فيرنانديز", nationality: "أرجنتيني", position: "وسط", club: "تشيلسي", league: "الدوري الإنجليزي", age: 23 },
-    { name: "أليكسيس ماك أليستر", nationality: "أرجنتيني", position: "وسط", club: "ليفربول", league: "الدوري الإنجليزي", age: 26 },
-    { name: "دارويين نونيز", nationality: "أوروغوياني", position: "مهاجم", club: "ليفربول", league: "الدوري الإنجليزي", age: 25 },
-    { name: "فيديريكو فالفيردي", nationality: "أوروغوياني", position: "وسط", club: "ريال مدريد", league: "الدوري الإسباني", age: 26 },
-    { name: "رونالد أراوخو", nationality: "أوروغوياني", position: "مدافع", club: "برشلونة", league: "الدوري الإسباني", age: 25 },
-    { name: "كاسيميرو", nationality: "برازيلي", position: "وسط دفاعي", club: "مانشستر يونايتد", league: "الدوري الإنجليزي", age: 32 },
-    { name: "غابرييل جيسوس", nationality: "برازيلي", position: "مهاجم", club: "أرسنال", league: "الدوري الإنجليزي", age: 27 },
-    { name: "رافينيا", nationality: "برازيلي", position: "جناح أيمن", club: "برشلونة", league: "الدوري الإسباني", age: 27 },
-    
-    // نجوم أفريقيا
-    { name: "ساديو ماني", nationality: "سنغالي", position: "جناح أيسر", club: "النصر", league: "الدوري السعودي", age: 32 },
-    { name: "محمد كودوس", nationality: "غاني", position: "وسط مهاجم", club: "وست هام", league: "الدوري الإنجليزي", age: 24 },
-    { name: "توماس بارتي", nationality: "غاني", position: "وسط دفاعي", club: "أرسنال", league: "الدوري الإنجليزي", age: 31 },
-    { name: "فيكتور أوسيمهين", nationality: "نيجيري", position: "مهاجم", club: "غلطة سراي", league: "الدوري التركي", age: 26 },
-    { name: "أشرف حكيمي", nationality: "مغربي", position: "ظهير أيمن", club: "باريس سان جيرمان", league: "الدوري الفرنسي", age: 26 },
-    { name: "يوسف النصيري", nationality: "مغربي", position: "مهاجم", club: "إشبيلية", league: "الدوري الإسباني", age: 27 },
-    { name: "عبد الرزاق حمد الله", nationality: "مغربي", position: "مهاجم", club: "الاتحاد", league: "الدوري السعودي", age: 33 },
-    { name: "إسماعيل بنعاصر", nationality: "جزائري", position: "جناح أيمن", club: "إمبولي", league: "الدوري الإيطالي", age: 27 },
-    { name: "يوسف بلايلي", nationality: "جزائري", position: "جناح أيمن", club: "أدانا ديميرسبور", league: "الدوري التركي", age: 28 },
-    { name: "محمد دراجر", nationality: "تونسي", position: "ظهير أيسر", club: "لايبزيغ", league: "الدوري الألماني", age: 28 },
-    
-    // نجوم آسيا
-    { name: "سون هيونغ-مين", nationality: "كوري الجنوبية", position: "جناح أيسر", club: "توتنهام", league: "الدوري الإنجليزي", age: 32 },
-    { name: "لي كانغ-إن", nationality: "كوري الجنوبية", position: "وسط مهاجم", club: "باريس سان جيرمان", league: "الدوري الفرنسي", age: 23 },
-    { name: "كيم مين-جاي", nationality: "كوري الجنوبية", position: "مدافع", club: "بايرن ميونيخ", league: "الدوري الألماني", age: 28 },
-    { name: "تاكيهيرو تومياسو", nationality: "ياباني", position: "مدافع", club: "أرسنال", league: "الدوري الإنجليزي", age: 26 },
-    { name: "تاكومي مينامينو", nationality: "ياباني", position: "وسط مهاجم", club: "موناكو", league: "الدوري الفرنسي", age: 29 },
-    { name: "واتارو إندو", nationality: "ياباني", position: "وسط دفاعي", club: "ليفربول", league: "الدوري الإنجليزي", age: 31 },
-    
-    // نجوم الشرق الأوسط
-    { name: "سالم الدوسري", nationality: "سعودي", position: "جناح أيسر", club: "الهلال", league: "الدوري السعودي", age: 33 },
-    { name: "عبد الرحمن غريب", nationality: "سعودي", position: "جناح أيمن", club: "الأهلي", league: "الدوري السعودي", age: 31 },
-    { name: "محمد كنو", nationality: "سعودي", position: "وسط", club: "الهلال", league: "الدوري السعودي", age: 31 },
-    { name: "فهد المولد", nationality: "سعودي", position: "ظهير أيسر", club: "الهلال", league: "الدوري السعودي", age: 30 },
-    { name: "محمد البريك", nationality: "سعودي", position: "وسط دفاعي", club: "الهلال", league: "الدوري السعودي", age: 32 },
-    
-    // نجوم مصر
-    { name: "مصطفى محمد", nationality: "مصري", position: "مهاجم", club: "غلطة سراي", league: "الدوري التركي", age: 27 },
-    { name: "عمر مرموش", nationality: "مصري", position: "مهاجم", club: "آينتراخت فرانكفورت", league: "الدوري الألماني", age: 25 },
-    { name: "محمد الشناوي", nationality: "مصري", position: "حارس مرمى", club: "الأهلي", league: "الدوري المصري", age: 35 },
-    { name: "حسين الشحات", nationality: "مصري", position: "جناح أيمن", club: "الأهلي", league: "الدوري المصري", age: 31 },
-    { name: "أكرم توفيق", nationality: "مصري", position: "وسط", club: "الأهلي", league: "الدوري المصري", age: 27 },
-    { name: "محمد شريف", nationality: "مصري", position: "مهاجم", club: "الأهلي", league: "الدوري المصري", age: 28 },
-    { name: "محمود كهربا", nationality: "مصري", position: "جناح أيسر", club: "الأهلي", league: "الدوري المصري", age: 31 },
-    { name: "أحمد حجازي", nationality: "مصري", position: "مدافع", club: "اتحاد جدة", league: "الدوري السعودي", age: 34 },
-    { name: "محمود تريزيغي", nationality: "مصري", position: "مهاجم", club: "الزمالك", league: "الدوري المصري", age: 34 },
-    { name: "حازم إمام", nationality: "مصري", position: "وسط", club: "الزمالك", league: "الدوري المصري", age: 29 }
+  
+const allPlayersDatabase = [
+   
+  {
+    name: "كيليان مبابي",
+    nationality: "فرنسي",
+    position: "مهاجم",
+    club: "ريال مدريد",
+    league: "الدوري الإسباني",
+    age: 26,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/h9u9vz1733653583.png"
+  },
+{
+    name: "فينيسيوس جونيور",
+    nationality: "برازيلي",
+    position: "جناح أيسر",
+    club: "ريال مدريد",
+    league: "الدوري الإسباني",
+    age: 25,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/ejuxsh1750271859.png"
+  },
+{
+    name: "جود بيلينجهام",
+    nationality: "إنجليزي",
+    position: "وسط هجومي",
+    club: "ريال مدريد",
+    league: "الدوري الإسباني",
+    age: 22,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/trk5271750271712.png"
+  },
+{
+    name: "روبرت ليفاندوفسكي",
+    nationality: "بولندي",
+    position: "مهاجم",
+    club: "برشلونة",
+    league: "الدوري الإسباني",
+    age: 36,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/gk8h4h1733645364.png"
+  },
+{
+    name: "بيدري",
+    nationality: "إسباني",
+    position: "وسط",
+    club: "برشلونة",
+    league: "الدوري الإسباني",
+    age: 22,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/82xtuu1726509836.png"
+  },
+{
+    name: "فرينكي دي يونج",
+    nationality: "هولندي",
+    position: "وسط دفاعي",
+    club: "برشلونة",
+    league: "الدوري الإسباني",
+    age: 28,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/b8k6611726510284.png"
+  },
+{
+    name: "هاري كين",
+    nationality: "إنجليزي",
+    position: "مهاجم",
+    club: "بايرن ميونخ",
+    league: "الدوري الألماني",
+    age: 32,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/q2hpxi1741874584.png"
+  },
+{
+    name: "جمال موسيالا",
+    nationality: "ألماني",
+    position: "وسط هجومي",
+    club: "بايرن ميونخ",
+    league: "الدوري الألماني",
+    age: 22,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/v1l9wz1741874667.png"
+  },
+{
+    name: "جوشوا كيميش",
+    nationality: "ألماني",
+    position: "وسط دفاعي",
+    club: "بايرن ميونخ",
+    league: "الدوري الألماني",
+    age: 30,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/jip0wl1741874625.png"
+  },
+{
+    name: "ليروي ساني",
+    nationality: "ألماني",
+    position: "جناح",
+    club: "بايرن ميونخ",
+    league: "الدوري الألماني",
+    age: 29,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/hej53o1741878204.png"
+  },
+{
+    name: "كيفين دي بروين",
+    nationality: "بلجيكي",
+    position: "وسط",
+    club: "مانشستر سيتي",
+    league: "الدوري الإنجليزي",
+    age: 34,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/hiifwg1693915302.png"
+  },
+{
+    name: "إيرلينغ هالاند",
+    nationality: "نرويجي",
+    position: "مهاجم",
+    club: "مانشستر سيتي",
+    league: "الدوري الإنجليزي",
+    age: 25,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/55kzdk1693915653.png"
+  },
+{
+    name: "برناردو سيلفا",
+    nationality: "برتغالي",
+    position: "وسط هجومي",
+    club: "مانشستر سيتي",
+    league: "الدوري الإنجليزي",
+    age: 31,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/723vif1693915606.png"
+  },
+{
+    name: "فيل فودين",
+    nationality: "إنجليزي",
+    position: "جناح",
+    club: "مانشستر سيتي",
+    league: "الدوري الإنجليزي",
+    age: 25,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/irnfox1693915350.png"
+  },
+{
+    name: "محمد صلاح",
+    nationality: "مصري",
+    position: "جناح أيمن",
+    club: "ليفربول",
+    league: "الدوري الإنجليزي",
+    age: 33,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/hvacd31693941720.png"
+  },
+{
+    name: "أليسون بيكر",
+    nationality: "برازيلي",
+    position: "حارس مرمى",
+    club: "ليفربول",
+    league: "الدوري الإنجليزي",
+    age: 32,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/rgjwuo1693941191.png"
+  },
+{
+    name: "داروين نونيز",
+    nationality: "أورغوياني",
+    position: "مهاجم",
+    club: "ليفربول",
+    league: "الدوري الإنجليزي",
+    age: 26,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/i78juc1693941560.png"
+  },
+{
+    name: "أندرو روبرتسون",
+    nationality: "اسكتلندي",
+    position: "ظهير أيسر",
+    club: "ليفربول",
+    league: "الدوري الإنجليزي",
+    age: 31,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/0wuzrs1693941698.png"
+  },
+{
+    name: "ماركوس راشفورد",
+    nationality: "إنجليزي",
+    position: "جناح أيسر",
+    club: "مانشستر يونايتد",
+    league: "الدوري الإنجليزي",
+    age: 27,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/rfbrzz1738527973.png"
+  },
+{
+    name: "برونو فيرنانديز",
+    nationality: "برتغالي",
+    position: "وسط هجومي",
+    club: "مانشستر يونايتد",
+    league: "الدوري الإنجليزي",
+    age: 30,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/4oxunj1738527607.png"
+  },
+{
+    name: "كاسيميرو",
+    nationality: "برازيلي",
+    position: "وسط دفاعي",
+    club: "مانشستر يونايتد",
+    league: "الدوري الإنجليزي",
+    age: 33,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/wr2xi41738527846.png"
+  },
+{
+    name: "لوكا مودريتش",
+    nationality: "كرواتي",
+    position: "وسط",
+    club: "ريال مدريد",
+    league: "الدوري الإسباني",
+    age: 39,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/2x9rt71733653649.png"
+  },
+{
+    name: "توني كروس",
+    nationality: "ألماني",
+    position: "وسط",
+    club: "ريال مدريد",
+    league: "الدوري الإسباني",
+    age: 35,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/15aner1662548423.png"
+  },
+{
+    name: "أنطوان جريزمان",
+    nationality: "فرنسي",
+    position: "مهاجم",
+    club: "أتلتيكو مدريد",
+    league: "الدوري الإسباني",
+    age: 34,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/tw8bbg1662652000.png"
+  },
+{
+    name: "ألفارو موراتا",
+    nationality: "إسباني",
+    position: "مهاجم",
+    club: "أتلتيكو مدريد",
+    league: "الدوري الإسباني",
+    age: 32,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/zc5ll31674894417.png"
+  },
+{
+    name: "رودري",
+    nationality: "إسباني",
+    position: "وسط دفاعي",
+    club: "مانشستر سيتي",
+    league: "الدوري الإنجليزي",
+    age: 29,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/5gyyov1694094300.png"
+  },
+{
+    name: "رودريغو",
+    nationality: "برازيلي",
+    position: "جناح أيمن",
+    club: "ريال مدريد",
+    league: "الدوري الإسباني",
+    age: 24,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/uzoghw1733653286.png"
+  },
+ {
+    name: "فيدي فالفيردي",
+    nationality: "أوروغوياني",
+    position: "وسط",
+    club: "ريال مدريد",
+    league: "الدوري الإسباني",
+    age: 26,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/kjdyx21733653706.png"
+  },
+{
+    name: "ريتشارليسون",
+    nationality: "برازيلي",
+    position: "مهاجم",
+    club: "توتنهام",
+    league: "الدوري الإنجليزي",
+    age: 28,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/73g8p11694264164.png"
+  },
+{
+    name: "جيمس ماديسون",
+    nationality: "إنجليزي",
+    position: "وسط هجومي",
+    club: "توتنهام",
+    league: "الدوري الإنجليزي",
+    age: 28,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/0n4wtm1693678121.png"
+  },
+{
+    name: "بوكايو ساكا",
+    nationality: "إنجليزي",
+    position: "جناح أيمن",
+    club: "آرسنال",
+    league: "الدوري الإنجليزي",
+    age: 23,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/0q2oif1694203861.png"
+  },
+{
+    name: "مارتن أوديغارد",
+    nationality: "نرويجي",
+    position: "وسط هجومي",
+    club: "آرسنال",
+    league: "الدوري الإنجليزي",
+    age: 26,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/57dwdb1694203905.png"
+  },
+{
+    name: "غابرييل جيسوس",
+    nationality: "برازيلي",
+    position: "مهاجم",
+    club: "آرسنال",
+    league: "الدوري الإنجليزي",
+    age: 28,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/8g7zsb1694203963.png"
+  },
+{
+    name: "كاي هافرتز",
+    nationality: "ألماني",
+    position: "وسط هجومي",
+    club: "آرسنال",
+    league: "الدوري الإنجليزي",
+    age: 26,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/hem4r91694204364.png"
+  },
+{
+    name: "رحيم ستيرلينغ",
+    nationality: "إنجليزي",
+    position: "جناح",
+    club: "تشيلسي",
+    league: "الدوري الإنجليزي",
+    age: 30,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/8u9zbt1725293414.png"
+  },
+{
+    name: "روميلو لوكاكو",
+    nationality: "بلجيكي",
+    position: "مهاجم",
+    club: "إنتر ميلان",
+    league: "الدوري الإيطالي",
+    age: 32,
+    image: " https://r2.thesportsdb.com/images/media/player/cutout/20qtmb1678716864.png"
+  },
+{
+    name: "لاوتارو مارتينيز",
+    nationality: "أرجنتيني",
+    position: "مهاجم",
+    club: "إنتر ميلان",
+    league: "الدوري الإيطالي",
+    age: 28,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/7eqj5y1697980235.png"
+  },
+{
+    name: "نيمار جونيور",
+    nationality: "برازيلي",
+    position: "جناح أيسر",
+    club: "الهلال السعودي",
+    league: "الدوري السعودي",
+    age: 32,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/fe708x1678357303.png"
+  },
+  {
+    name: "سيرجيو راموس",
+    nationality: "إسباني",
+    position: "مدافع وسط",
+    club: "إشبيلية",
+    league: "الدوري الإسباني",
+    age: 38,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/ztj6241701091276.png"
+  },
+  {
+    name: "ن'غولو كانتي",
+    nationality: "فرنسي",
+    position: "وسط دفاعي",
+    club: "الاتحاد السعودي",
+    league: "الدوري السعودي",
+    age: 33,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/ld6low1719039995.png"
+  },
+  {
+    name: "كريستيانو رونالدو",
+    nationality: "برتغالي",
+    position: "مهاجم",
+    club: "النصر السعودي",
+    league: "الدوري السعودي",
+    age: 39,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/33f8ra1732561552.png"
+  },
+  {
+    name: "ليونيل ميسي",
+    nationality: "أرجنتيني",
+    position: "جناح أيمن",
+    club: "إنتر ميامي",
+    league: "الدوري الأمريكي",
+    age: 37,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/e0i2051750317027.png"
+  },
+  {
+    name: "فيكتور أوسيمين",
+    nationality: "نيجيري",
+    position: "مهاجم",
+    club: "غلطة سراي",
+    league: "الدوري التركي",
+    age: 25,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/9dnujv1610362001.png"
+  },
+  {
+    name: "خفيان هافيرتز",
+    nationality: "ألماني",
+    position: "وسط مهاجم",
+    club: "آرسنال",
+    league: "الدوري الإنجليزي",
+    age: 25,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/hem4r91694204364.png"
+  },
+  {
+    name: "رافائيل لياو",
+    nationality: "برتغالي",
+    position: "جناح أيسر",
+    club: "ميلان",
+    league: "الدوري الإيطالي",
+    age: 25,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/cbexfl1675284996.png"
+  },
+  {
+    name: "خوان كوادرادو",
+    nationality: "كولومبي",
+    position: "ظهير أيمن",
+    club: "أتالانتا",
+    league: "الدوري الإيطالي",
+    age: 36,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/mp30ts1697980085.png"
+  },
+  {
+    name: "كريم بنزيما",
+    nationality: "فرنسي",
+    position: "مهاجم",
+    club: "الاتحاد السعودي",
+    league: "الدوري السعودي",
+    age: 36,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/4wxjq11632218864.png"
+  },
+  {
+    name: "ماركو فيراتي",
+    nationality: "إيطالي",
+    position: "وسط",
+    club: "الأهلي القطري",
+    league: "الدوري القطري",
+    age: 31,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/wgbjb91704625717.png"
+  },
+  {
+    name: "جورجينيو",
+    nationality: "إيطالي",
+    position: "وسط دفاعي",
+    club: "آرسنال",
+    league: "الدوري الإنجليزي",
+    age: 32,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/fvtteu1750921284.png"
+  },
+  {
+    name: "كيليان كولوموانى",
+    nationality: "فرنسي",
+    position: "مدافع وسط",
+    club: "تشيلسي",
+    league: "الدوري الإنجليزي",
+    age: 24,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/nirqe51750672288.png"
+  },
+  {
+    name: "فيرجيل فان دايك",
+    nationality: "هولندي",
+    position: "مدافع وسط",
+    club: "ليفربول",
+    league: "الدوري الإنجليزي",
+    age: 33,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/1a9ez81693941229.png"
+  },
+  {
+    name: "تيبو كورتوا",
+    nationality: "بلجيكي",
+    position: "حارس مرمى",
+    club: "ريال مدريد",
+    league: "الدوري الإسباني",
+    age: 31,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/592mar1733653475.png"
+  },
+  {
+    name: "جان جيجي دوناروما",
+    nationality: "إيطالي",
+    position: "حارس مرمى",
+    club: "باريس سان جيرمان",
+    league: "الدوري الفرنسي",
+    age: 25,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/gbderd1748683079.png"
+  },
+  {
+    name: "فابيو فيريا",
+    nationality: "برتغالي",
+    position: "ظهير أيسر",
+    club: "ميلان",
+    league: "الدوري الإيطالي",
+    age: 31,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/v4rt6l1750440238.png"
+  },
+  {
+    name: "إيفان راكيتيتش",
+    nationality: "كرواتي",
+    position: "وسط",
+    club: "الاتحاد السعودي",
+    league: "الدوري السعودي",
+    age: 36,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/ahxp521658437645.png"
+  },
+  {
+    name: "سيرجيو بوسكيتس",
+    nationality: "إسباني",
+    position: "وسط دفاعي",
+    club: "إنتر ميامي",
+    league: "الدوري الأمريكي",
+    age: 35,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/oggynb1750317136.png"
+  },
+  {
+    name: "بايو دي جونغ",
+    nationality: "هولندي",
+    position: "وسط مهاجم",
+    club: "ميلان",
+    league: "الدوري الإيطالي",
+    age: 27,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/izd8mq1702293114.png"
+  },
+  {
+    name: "كينغسلي كومان",
+    nationality: "فرنسي",
+    position: "جناح أيسر",
+    club: "برشلونة",
+    league: "الدوري الإسباني",
+    age: 28,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/4qmtll1741874532.png"
+  },
+  {
+    name: "دوسان فلاهوفيتش",
+    nationality: "صربي",
+    position: "مهاجم",
+    club: "يوفنتوس",
+    league: "الدوري الإيطالي",
+    age: 24,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/thl6fm1698226729.png"
+  },
+  {
+    name: "ألكسيس ماك أليستير",
+    nationality: "أرجنتيني",
+    position: "وسط",
+    club: "ليفربول",
+    league: "الدوري الإنجليزي",
+    age: 25,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/h23q3b1693941145.png"
+  },
+  {
+    name: "كايل ووكر",
+    nationality: "إنجليزي",
+    position: "ظهير أيمن",
+    club: "مانشستر سيتي",
+    league: "الدوري الإنجليزي",
+    age: 34,
+    image: "https://r2.thesportsdb.com/images/media/player/cutout/8p29id1693915265.png"
+  }
   ];
 
   let gameState = {
@@ -659,14 +1135,21 @@
         card.classList.add("eliminated");
       }
       
-      card.innerHTML = `
-        <div class="player-name">${player.name}</div>
-        <div class="player-info">
-          ${player.nationality} | ${player.position}<br>
-          ${player.club}<br>
-          ${player.league} | ${player.age} سنة
-        </div>
-      `;
+     
+
+     card.innerHTML = `
+     <div class="player-image">
+       <img src="${player.image}" alt="${player.name}" style="width: 100px; height: 100px; border-radius: 50%;">
+     </div>
+  <div class="player-name">${player.name}</div>
+  <div class="player-info">
+    ${player.nationality} | ${player.position}<br>
+    ${player.club}<br>
+    ${player.league} | ${player.age} سنة
+  </div>
+`;
+
+
       
       card.addEventListener("click", () => selectPlayer(player));
       elements.playersDiv.appendChild(card);
